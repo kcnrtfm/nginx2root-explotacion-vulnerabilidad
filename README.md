@@ -76,10 +76,27 @@ La salida muestra dos CPU lógicas disponibles. La documentación de referencia 
 
 ## Laboratorio de explotación
 
-### Repositorio de referencia
+### Contenedor NGINX 1.31.8
+
+Clonar repostorio.
 
 ```
-https://github.com/sfewer-r7/CVE-2026-123007.git
+cd ~
+git clone https://github.com/kcnrtfm/nginx2root-explotacion-vulnerabilidad.git
+cd nginx2root-explotacion-vulnerabilidad
+```
+
+Desplegar.
+
+```
+docker compose up -d
+```
+
+### Repositorio CVE-2026-123007
+
+```
+cd ~
+git clone https://github.com/sfewer-r7/CVE-2026-123007.git
 cd CVE-2026-123007
 ```
 
