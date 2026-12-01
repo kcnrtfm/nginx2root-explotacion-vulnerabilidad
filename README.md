@@ -1,8 +1,12 @@
 # NGINX2ROOT: explotación de una vulnerabilidad en NGINX 1.31.8
 
-Este laboratorio constituye la segunda parte del estudio de la vulnerabilidad NGINX2ROOT y da continuidad al análisis realizado en el laboratorio anterior [NGINX2ROOT – Vulnerabilidad crítica](https://github.com/kcnrtfm/NGINX2ROOT-Vulnerabilidad-cr-tica).
+### Material audiovisual y antecedentes del laboratorio
 
-[Transmisión en vivo del presente laboratorio (YouTube)](https://www.youtube.com/live/A7xHKYqWCMM).
+- **Laboratorio actual — Explotación de la vulnerabilidad:**
+  [Ver video en YouTube](https://www.youtube.com/live/A7xHKYqWCMM)
+
+- **Laboratorio anterior — Análisis y laboratorio de seguridad:**
+  [Acceder al repositorio](https://github.com/kcnrtfm/NGINX2ROOT-Vulnerabilidad-cr-tica)
 
 ## Introducción
 
