@@ -300,29 +300,75 @@ Salida:
 
 Dado que el archivo no existía antes de la prueba, su creación constituye una **evidencia independiente de que se ha conseguido la ejecución remota de código (RCE) con los privilegios del proceso worker de NGINX**, sin necesidad de confiar en los mensajes generados por el propio exploit. 
 
-## Obserbavildiad
+## Observabilidad
 
-isntalar dependicnas 
+Además de verificar los resultados de las pruebas de concepto, el laboratorio incorpora una etapa de observación del comportamiento del servidor. El objetivo es correlacionar temporalmente la actividad de los procesos de NGINX, los registros del servicio, las conexiones TCP y el consumo de recursos del contenedor.
 
-```
+Este enfoque complementa el análisis de tráfico realizado en el laboratorio anterior. Aunque TLS impide inspeccionar directamente los frames HTTP/2 sin descifrar la comunicación, es posible observar las características del tráfico y sus efectos sobre el sistema.
+
+### Recolección de telemetría
+
+El script [`collector.sh`](collector.sh) se ejecuta desde el sistema anfitrión y monitoriza el contenedor `rapid7-nginx-h2-vendor`. Inicia cuatro recolectores en paralelo, con un intervalo de espera de un segundo entre las mediciones periódicas. Los registros de NGINX se reciben de forma continua.
+
+Los resultados se almacenan en formato JSON Lines (JSONL), con un objeto JSON por línea, una marca temporal en UTC, un identificador de sesión y la fuente de información.
+
+| Archivo | Información recolectada | Herramienta |
+| --- | --- | --- |
+| `telemetry/processes.jsonl` | PID, PPID, usuario, estado, CPU, memoria y comando de los procesos del contenedor. | `docker top` |
+| `telemetry/nginx_logs.jsonl` | Mensajes emitidos por el contenedor durante la captura, incluyendo errores y eventos de los workers. | `docker logs` |
+| `telemetry/connections.jsonl` | Estado y estadísticas TCP dentro del espacio de nombres de red del contenedor. | `nsenter`, `ss` |
+| `telemetry/container_stats.jsonl` | CPU, memoria, tráfico de red, E/S de bloque y cantidad de procesos. | `docker stats` |
+
+Los archivos se generan directamente en el directorio `telemetry/` y se sobrescriben al iniciar una nueva sesión.
+
+#### Instalación de dependencias
+
+En el sistema anfitrión GNU/Linux, además de Docker, se requieren las siguientes herramientas:
+
+```bash
 sudo apt install jq util-linux iproute2
 ```
 
-Ejecutar script
+#### Ejecución del recolector
 
-```
-sudo bash collector.sh 
-```
+Desde la raíz del repositorio, con el contenedor de NGINX en funcionamiento:
 
-Lanzar app de vsulizacion.
-
-```
-docker run --rm -d --name telemetry-dashboard -p 8000:80 -v "$PWD:/usr/share/nginx/html:ro" nginx:alpine
+```bash
+sudo bash collector.sh
 ```
 
-acceso
+La captura debe abarcar un período de actividad normal, la experiencia que se desea observar y un período posterior. Para finalizar la recolección, presionar `Ctrl+C`.
 
-```
-http://IPSERVIDOR/dashboard.html
+El uso de privilegios administrativos permite acceder al espacio de nombres de red del contenedor mediante `nsenter`.
+
+### Visualización de la telemetría
+
+El archivo [`dashboard.html`](dashboard.html) contiene una aplicación estática desarrollada en HTML, CSS y JavaScript, sin dependencias externas. La aplicación carga automáticamente los cuatro archivos JSONL desde el directorio `telemetry/`.
+
+El dashboard incluye gráficos temporales de CPU, memoria, tráfico acumulado de red, actividad de E/S, cantidad de procesos, workers de NGINX y conexiones TCP establecidas. También permite consultar las muestras de procesos y conexiones, y filtrar los mensajes del servicio.
+
+El cursor temporal permite seleccionar un instante común a todos los paneles. Cada panel muestra la última medición disponible hasta ese instante, lo que facilita la correlación entre fuentes con diferentes frecuencias de muestreo.
+
+#### Despliegue de la aplicación
+
+Desde la raíz del repositorio:
+
+```bash
+docker run --rm -d --name telemetry-dashboard -p 127.0.0.1:8000:80 -v "$PWD:/usr/share/nginx/html:ro" nginx:alpine
 ```
 
+Acceso desde el navegador del sistema anfitrión:
+
+```text
+http://localhost:8000/dashboard.html
+```
+
+El volumen se monta en modo de solo lectura. El botón **Recargar telemetría** permite volver a consultar los archivos sin reiniciar el servidor web.
+
+### Interpretación de los datos
+
+La correlación temporal permite estudiar cambios en la utilización de recursos, conexiones prolongadas, variaciones en los PID de los workers, errores del servicio y aparición de procesos inesperados.
+
+Estos datos son indicadores de comportamiento, no pruebas concluyentes de explotación. Un fallo de segmentación puede tener otras causas, y un volumen elevado de tráfico no implica necesariamente actividad maliciosa. Asimismo, la recolección periódica puede omitir procesos de vida muy breve y no proporciona acceso al contenido HTTP/2 cifrado. El dashboard es una herramienta de análisis de las capturas, no un detector automático de la vulnerabilidad.
+
+Este enfoque se relaciona con las consideraciones de detección y correlación de eventos descritas por [Censys ARC](https://censys.com/blog/nginx2root-simple-test/).
