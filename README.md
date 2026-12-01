@@ -36,12 +36,6 @@ El funcionamiento de esta vulnerabilidad, sus fundamentos técnicos y su relaci�
 - La corrupción de memoria resultante puede provocar un fallo de segmentación (`SIGSEGV`) en el proceso worker de NGINX, causando su terminación inesperada.
 - Bajo determinadas condiciones, esta corrupción de memoria también puede permitir la ejecución remota de código (RCE) en el servidor vulnerable.
 
-### Relación entre el volumen de tráfico y la vulnerabilidad
-
-El error de contabilización de las ventanas de control de flujo y sus consecuencias sobre la memoria son fenómenos distintos. La detección de una inconsistencia no implica necesariamente la caída de un proceso ni la ejecución de código. Las pruebas de concepto documentadas por Rapid7 emplean un volumen considerable de tráfico para reproducir consecuencias posteriores al error inicial.
-
-Los volúmenes registrados corresponden a las condiciones experimentales de cada prueba y no deben interpretarse como umbrales universales de la vulnerabilidad. La referencia original tampoco establece un volumen mínimo general aplicable a todas las configuraciones de NGINX. Desde la perspectiva del análisis de seguridad, conviene distinguir entre la evidencia del error de contabilización, la evidencia de corrupción de memoria y la confirmación independiente de sus consecuencias.
-
 ## Requisitos del entorno
 
 Además de Docker, el documento establece requisitos específicos del entorno del sistema anfitrión:
@@ -305,3 +299,30 @@ Salida:
 - **/tmp/rapid7-nginx-h2-proof-01:** ruta del archivo creado mediante la ejecución remota del comando.
 
 Dado que el archivo no existía antes de la prueba, su creación constituye una **evidencia independiente de que se ha conseguido la ejecución remota de código (RCE) con los privilegios del proceso worker de NGINX**, sin necesidad de confiar en los mensajes generados por el propio exploit. 
+
+## Obserbavildiad
+
+isntalar dependicnas 
+
+```
+sudo apt install jq util-linux iproute2
+```
+
+Ejecutar script
+
+```
+sudo bash collector.sh 
+```
+
+Lanzar app de vsulizacion.
+
+```
+docker run --rm -d --name telemetry-dashboard -p 8000:80 -v "$PWD:/usr/share/nginx/html:ro" nginx:alpine
+```
+
+acceso
+
+```
+http://IPSERVIDOR/dashboard.html
+```
+
