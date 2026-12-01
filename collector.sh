@@ -3,7 +3,7 @@
 CONTAINER="rapid7-nginx-h2-vendor"
 INTERVAL=1
 SESSION=$(date -u +%Y%m%dT%H%M%SZ)
-OUTPUT="./telemetry/${SESSION}"
+OUTPUT="./telemetry/"
 
 mkdir -p "$OUTPUT"
 
