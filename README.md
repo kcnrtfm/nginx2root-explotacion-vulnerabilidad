@@ -354,13 +354,13 @@ El cursor temporal permite seleccionar un instante común a todos los paneles. C
 Desde la raíz del repositorio:
 
 ```bash
-docker run --rm -d --name telemetry-dashboard -p 127.0.0.1:8000:80 -v "$PWD:/usr/share/nginx/html:ro" nginx:alpine
+docker run --rm --name telemetry-dashboard -p 8000:80 -v "$PWD:/usr/share/nginx/html:ro" nginx:alpine
 ```
 
 Acceso desde el navegador del sistema anfitrión:
 
 ```text
-http://localhost:8000/dashboard.html
+http://IPSERVIDOR:8000/dashboard.html
 ```
 
 El volumen se monta en modo de solo lectura. El botón **Recargar telemetría** permite volver a consultar los archivos sin reiniciar el servidor web.
